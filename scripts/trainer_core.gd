@@ -6,25 +6,38 @@ var phase: int = Phase.IDLE
 var trial_index: int = 0
 var total_trials: int = 12
 var cue_window_ms: int = 2200
+var wait_min_ms: int = 900
+var wait_max_ms: int = 2200
 var score: int = 0
 var hits: int = 0
+var misses: int = 0
+var false_starts: int = 0
+var reaction_times_ms: Array[int] = []
 var last_reaction_ms: int = 0
 var cue_elapsed_ms: float = 0.0
-var wait_remaining_ms: float = 1000.0
+var wait_remaining_ms: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 func start_session(settings: Dictionary = {}) -> Dictionary:
     total_trials = int(settings.get("total_trials", 12))
     cue_window_ms = int(settings.get("cue_window_ms", 2200))
+    wait_min_ms = int(settings.get("wait_min_ms", 900))
+    wait_max_ms = int(settings.get("wait_max_ms", 2200))
     _rng.seed = int(settings.get("seed", 1337))
     phase = Phase.WAITING
     trial_index = 0
     score = 0
     hits = 0
+    misses = 0
+    false_starts = 0
+    reaction_times_ms.clear()
     last_reaction_ms = 0
     cue_elapsed_ms = 0.0
-    wait_remaining_ms = float(_rng.randi_range(900, 2200))
+    _arm_wait()
     return settings
+
+func _arm_wait() -> void:
+    wait_remaining_ms = float(_rng.randi_range(wait_min_ms, wait_max_ms))
 
 func tick(delta_ms: float) -> Array[String]:
     var events: Array[String] = []
@@ -42,14 +55,36 @@ func tick(delta_ms: float) -> Array[String]:
         events.append("cue_on")
     if phase == Phase.CUE and remaining > 0.0:
         cue_elapsed_ms += remaining
+        if cue_elapsed_ms > float(cue_window_ms):
+            last_reaction_ms = 0
+            misses += 1
+            events.append("miss")
+            _complete_trial(events)
     return events
 
 func respond() -> Array[String]:
     var events: Array[String] = []
-    if phase != Phase.CUE:
-        return events
-    last_reaction_ms = int(round(cue_elapsed_ms))
-    hits += 1
-    score += 60
-    events.append("hit")
+    if phase == Phase.WAITING:
+        false_starts += 1
+        score = maxi(0, score - 10)
+        events.append("false_start")
+        _arm_wait()
+    elif phase == Phase.CUE:
+        last_reaction_ms = int(round(cue_elapsed_ms))
+        hits += 1
+        var speed_ratio := clampf(1.0 - (cue_elapsed_ms / float(cue_window_ms)), 0.0, 1.0)
+        score += 60 + int(round(40.0 * speed_ratio))
+        reaction_times_ms.append(last_reaction_ms)
+        events.append("hit")
+        _complete_trial(events)
     return events
+
+func _complete_trial(events: Array[String]) -> void:
+    trial_index += 1
+    if trial_index >= total_trials:
+        phase = Phase.FINISHED
+        events.append("finished")
+    else:
+        phase = Phase.WAITING
+        cue_elapsed_ms = 0.0
+        _arm_wait()
