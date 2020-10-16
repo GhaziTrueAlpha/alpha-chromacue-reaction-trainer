@@ -88,3 +88,26 @@ func _complete_trial(events: Array[String]) -> void:
         phase = Phase.WAITING
         cue_elapsed_ms = 0.0
         _arm_wait()
+
+func summary() -> Dictionary:
+    var total_rt := 0
+    var sorted_times := reaction_times_ms.duplicate()
+    sorted_times.sort()
+    for rt in reaction_times_ms:
+        total_rt += rt
+    var mean_ms := 0.0
+    var median_ms := 0.0
+    if reaction_times_ms.size() > 0:
+        mean_ms = float(total_rt) / float(reaction_times_ms.size())
+        var mid := int(sorted_times.size() / 2)
+        if sorted_times.size() % 2 == 1:
+            median_ms = float(sorted_times[mid])
+        else:
+            median_ms = (float(sorted_times[mid - 1]) + float(sorted_times[mid])) / 2.0
+    var attempts := hits + misses
+    var accuracy := 0.0 if attempts == 0 else (float(hits) / float(attempts)) * 100.0
+    return {"score": score, "hits": hits, "misses": misses, "false_starts": false_starts, "trials": trial_index, "total_trials": total_trials, "accuracy": accuracy, "mean_ms": mean_ms, "median_ms": median_ms, "reaction_times_ms": reaction_times_ms.duplicate()}
+
+func format_summary() -> String:
+    var s := summary()
+    return "Score %d | Accuracy %.0f%% (%d/%d) | Median %d ms | Mean %d ms | False starts %d" % [int(s["score"]), float(s["accuracy"]), int(s["hits"]), int(s["trials"]), int(round(float(s["median_ms"]))), int(round(float(s["mean_ms"]))), int(s["false_starts"])]
