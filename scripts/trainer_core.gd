@@ -1,6 +1,8 @@
 extends RefCounted
 
 enum Phase { IDLE, WAITING, CUE, FINISHED }
+const PALETTES := ["Midnight High Contrast", "Monochrome", "Warm Low-Glare", "Daylight"]
+const SHAPES := ["circle", "triangle", "square", "diamond"]
 
 var phase: int = Phase.IDLE
 var trial_index: int = 0
@@ -18,12 +20,22 @@ var cue_elapsed_ms: float = 0.0
 var wait_remaining_ms: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
+func normalize_settings(raw: Dictionary) -> Dictionary:
+    var cue_window := clampi(int(raw.get("cue_window_ms", 2200)), 1200, 5000)
+    var min_wait := clampi(int(raw.get("wait_min_ms", 900)), 700, 3000)
+    var max_wait := clampi(int(raw.get("wait_max_ms", 2200)), 700, 3000)
+    if max_wait < min_wait:
+        max_wait = min_wait
+    var total := clampi(int(raw.get("total_trials", 12)), 5, 30)
+    return {"cue_window_ms": cue_window, "wait_min_ms": min_wait, "wait_max_ms": max_wait, "total_trials": total, "seed": int(raw.get("seed", 1337))}
+
 func start_session(settings: Dictionary = {}) -> Dictionary:
-    total_trials = int(settings.get("total_trials", 12))
-    cue_window_ms = int(settings.get("cue_window_ms", 2200))
-    wait_min_ms = int(settings.get("wait_min_ms", 900))
-    wait_max_ms = int(settings.get("wait_max_ms", 2200))
-    _rng.seed = int(settings.get("seed", 1337))
+    var cfg := normalize_settings(settings)
+    total_trials = cfg.total_trials
+    cue_window_ms = cfg.cue_window_ms
+    wait_min_ms = cfg.wait_min_ms
+    wait_max_ms = cfg.wait_max_ms
+    _rng.seed = cfg.seed
     phase = Phase.WAITING
     trial_index = 0
     score = 0
@@ -34,7 +46,7 @@ func start_session(settings: Dictionary = {}) -> Dictionary:
     last_reaction_ms = 0
     cue_elapsed_ms = 0.0
     _arm_wait()
-    return settings
+    return cfg
 
 func _arm_wait() -> void:
     wait_remaining_ms = float(_rng.randi_range(wait_min_ms, wait_max_ms))
