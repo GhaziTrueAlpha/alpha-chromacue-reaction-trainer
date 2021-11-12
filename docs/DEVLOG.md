@@ -9,3 +9,6 @@
 ## v0.6.0 — 2020-10-29
 - document Add settings normalization for cue window, wait range, trial count, and seed implementation notes...
 
+## v0.10.0 — 2021-11-12
+- review Add validated local score history store with bounded append and best-score lookup implementation...
+

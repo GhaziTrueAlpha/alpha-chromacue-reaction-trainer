@@ -4,15 +4,15 @@
 
 **Stack:** AR/VR - Godot
 
-**Status:** v0.6.0 development checkpoint (2020-10-29)
+**Status:** v0.10.0 development checkpoint (2021-11-12)
 
 ## Recent checkpoints
-- v0.1.0 (2019-12-14): Scaffold ChromaCue Godot project, main scene, and core waiting-to-cue reaction session state
-- v0.2.0 (2020-04-12): Add false-start penalty, miss detection, deterministic wait scheduling, and per-trial completion
-- v0.3.0 (2020-04-24): outline Add accuracy, mean, median, and human-readable summary reporting to trainer core implementation...
-- v0.4.0 (2020-10-16): Add accuracy, mean, median, and human-readable summary reporting to trainer core
 - v0.5.0 (2020-10-18): clarify Add settings normalization for cue window, wait range, trial count, and seed implementation notes...
 - v0.6.0 (2020-10-29): document Add settings normalization for cue window, wait range, trial count, and seed implementation notes...
+- v0.7.0 (2021-08-17): Add settings normalization for cue window, wait range, trial count, and seed
+- v0.8.0 (2021-09-07): Add accessible CueCanvas control with four palettes, four cue shapes, timing bar, and feedback flash
+- v0.9.0 (2021-11-05): Build ChromaCue main scene UI, timer loop, input responses, canvas sync, and session finish summary
+- v0.10.0 (2021-11-12): review Add validated local score history store with bounded append and best-score lookup implementation...
 
 ## Next milestone
-- v0.7.0: Add settings normalization for cue window, wait range, trial count, and seed
+- v0.11.0: Add validated local score history store with bounded append and best-score lookup
