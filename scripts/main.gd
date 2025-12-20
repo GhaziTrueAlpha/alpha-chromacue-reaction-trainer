@@ -2,6 +2,7 @@ extends Control
 
 const TrainerCore = preload("res://scripts/trainer_core.gd")
 const CueCanvas = preload("res://scripts/cue_canvas.gd")
+const ScoreHistory = preload("res://scripts/score_history.gd")
 
 var _core = TrainerCore.new()
 var _canvas
@@ -16,11 +17,16 @@ var _audio_check: CheckBox
 var _large_check: CheckBox
 var _start_button: Button
 var _copy_button: Button
+var _audio_player: AudioStreamPlayer
 var _running := false
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build_ui()
+    _audio_player = AudioStreamPlayer.new()
+    _audio_player.stream = _build_beep()
+    _audio_player.volume_db = -14.0
+    add_child(_audio_player)
     _set_idle_state()
 
 func _build_ui() -> void:
@@ -107,6 +113,7 @@ func _build_ui() -> void:
     _copy_button.text = "Copy summary"
     _copy_button.custom_minimum_size = Vector2(160, 48)
     _copy_button.disabled = true
+    _copy_button.pressed.connect(_on_copy_pressed)
     buttons.add_child(_copy_button)
 
 func _form_label(text: String) -> Label:
@@ -189,6 +196,7 @@ func _apply_events(events: Array[String]) -> void:
     for ev in events:
         match ev:
             "cue_on":
+                _play_beep()
                 _status_label.text = "Cue! Press any key or click now."
             "hit":
                 _canvas.flash("hit")
@@ -228,6 +236,36 @@ func _finish_session() -> void:
     _canvas.queue_redraw()
     _set_controls_enabled(true)
     _start_button.text = "Run again"
+    _copy_button.disabled = false
+    var s: Dictionary = _core.summary()
     _status_label.text = "Session complete"
     _summary_label.text = _core.format_summary()
-    _progress_label.text = "Trials finished: %d" % _core.trial_index
+    _progress_label.text = "Trials finished: %d" % int(s["trials"])
+    var history := ScoreHistory.load_history()
+    history = ScoreHistory.append_entry(history, s)
+    if ScoreHistory.save_history(history):
+        _summary_label.text += "\nBest local score: %d across %d saved session(s)." % [ScoreHistory.best_score(history), history.size()]
+    else:
+        _summary_label.text += "\nCould not write local history (read-only storage)."
+
+func _on_copy_pressed() -> void:
+    var text := "ChromaCue - " + _core.format_summary()
+    DisplayServer.clipboard_set(text)
+    _copy_button.text = "Copied!"
+    _status_label.text = "Summary copied to clipboard."
+
+func _build_beep() -> AudioStreamWAV:
+    var wav := AudioStreamWAV.new()
+    wav.format = AudioStreamWAV.FORMAT_16_BITS
+    wav.mix_rate = 22050
+    var data := PackedByteArray()
+    for i in range(2205):
+        var sample := int(sin(TAU * 660.0 * float(i) / 22050.0) * 6500.0)
+        data.append(sample & 0xFF)
+        data.append((sample >> 8) & 0xFF)
+    wav.data = data
+    return wav
+
+func _play_beep() -> void:
+    if _audio_check.button_pressed and _audio_player.stream != null:
+        _audio_player.play()
