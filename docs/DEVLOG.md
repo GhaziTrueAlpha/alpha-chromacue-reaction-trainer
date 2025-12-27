@@ -12,3 +12,6 @@
 ## v0.10.0 — 2021-11-12
 - review Add validated local score history store with bounded append and best-score lookup implementation...
 
+## v0.13.0 — 2025-12-27
+- expand Add headless ChromaCue tests for scheduling, scoring, false starts, misses, summaries, and...
+
