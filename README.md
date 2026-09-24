@@ -4,15 +4,15 @@
 
 **Stack:** AR/VR - Godot
 
-**Status:** v0.13.0 development checkpoint (2025-12-27)
+**Status:** v0.15.0 development checkpoint (2026-09-24)
 
 ## Recent checkpoints
-- v0.8.0 (2021-09-07): Add accessible CueCanvas control with four palettes, four cue shapes, timing bar, and feedback flash
-- v0.9.0 (2021-11-05): Build ChromaCue main scene UI, timer loop, input responses, canvas sync, and session finish summary
 - v0.10.0 (2021-11-12): review Add validated local score history store with bounded append and best-score lookup implementation...
 - v0.11.0 (2025-02-22): Add validated local score history store with bounded append and best-score lookup
 - v0.12.0 (2025-12-20): Wire ChromaCue audio cue, validated score history, best-score summary, and clipboard copy
 - v0.13.0 (2025-12-27): expand Add headless ChromaCue tests for scheduling, scoring, false starts, misses, summaries, and...
+- v0.14.0 (2026-09-19): Add headless ChromaCue tests for scheduling, scoring, false starts, misses, summaries, and normalization
+- v0.15.0 (2026-09-24): tighten Add ChromaCue edge tests for exact cue boundaries, odd medians, huge deltas, corrupt settings, and...
 
 ## Next milestone
-- v0.14.0: Add headless ChromaCue tests for scheduling, scoring, false starts, misses, summaries, and normalization
+- v0.16.0: Add ChromaCue edge tests for exact cue boundaries, odd medians, huge deltas, corrupt settings, and history round-trip

@@ -15,3 +15,6 @@
 ## v0.13.0 — 2025-12-27
 - expand Add headless ChromaCue tests for scheduling, scoring, false starts, misses, summaries, and...
 
+## v0.15.0 — 2026-09-24
+- tighten Add ChromaCue edge tests for exact cue boundaries, odd medians, huge deltas, corrupt settings, and...
+
