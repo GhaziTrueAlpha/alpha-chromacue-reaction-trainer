@@ -25,7 +25,10 @@ static func save_history(history: Array, path: String = HISTORY_PATH) -> bool:
     return true
 
 static func append_entry(history: Array, summary: Dictionary) -> Array:
-    var next := history.duplicate()
+    var next: Array = []
+    for item in history:
+        if _is_valid_entry(item):
+            next.append(item)
     next.append({
         "score": int(summary.get("score", 0)),
         "accuracy": snappedf(float(summary.get("accuracy", 0.0)), 0.1),
@@ -49,4 +52,4 @@ static func best_score(history: Array) -> int:
 static func _is_valid_entry(item: Variant) -> bool:
     if not (item is Dictionary):
         return false
-    return item.has("score") and item.has("trials") and item.has("hits") and item.has("false_starts")
+    return item.has("score") and item.has("trials") and item.has("hits") and item.has("false_starts") and item.has("misses")
