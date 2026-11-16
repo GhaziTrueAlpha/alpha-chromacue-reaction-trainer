@@ -18,3 +18,6 @@
 ## v0.15.0 — 2026-09-24
 - tighten Add ChromaCue edge tests for exact cue boundaries, odd medians, huge deltas, corrupt settings, and...
 
+## v0.18.0 — 2026-11-16
+- tighten Release ChromaCue with final viewport, stretch, and scene size configuration implementation notes...
+
